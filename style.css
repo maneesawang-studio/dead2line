@@ -843,6 +843,71 @@ html[data-theme="dark"] body .task-form__subtask-input::placeholder {
   transition: background-color 0.2s;
 }
 
+.task-controls__sort {
+  position: relative;
+}
+
+.task-controls__sort-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  min-width: 210px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background-color: var(--surface-control);
+  box-shadow: var(--shadow-task-menu);
+}
+
+.task-controls__sort-menu[hidden] {
+  display: none;
+}
+
+.task-controls__sort-menu-label {
+  padding: 4px 10px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.task-controls__sort-option,
+.task-controls__sort-direction {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 10px;
+  color: var(--text-dark);
+  font-size: 14px;
+  text-align: left;
+}
+
+.task-controls__sort-option:hover,
+.task-controls__sort-option:focus-visible,
+.task-controls__sort-option[aria-pressed="true"],
+.task-controls__sort-direction:hover,
+.task-controls__sort-direction:focus-visible {
+  background-color: var(--surface-task-menu-hover);
+}
+
+.task-controls__sort-option:focus-visible,
+.task-controls__sort-direction:focus-visible,
+.task-controls__sort-button:focus-visible {
+  outline: 2px solid var(--focus-primary);
+  outline-offset: 2px;
+}
+
+.task-controls__sort-menu-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background-color: var(--border-subtle);
+}
+
 .task-controls__sort-button svg .task-controls__sort-arrow {
   opacity: 0.45;
   transition: opacity 0.18s ease;

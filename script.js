@@ -91,6 +91,7 @@ let currentTab = "in-progress"; // 'in-progress' หรือ 'finish'
 let currentFilter = "All";       // 'All', 'urgent', 'Jobs', 'Study', 'Freelance', 'Finance'
 let searchQuery = "";
 let sortAsc = true;
+let sortBy = "deadline";
 const translations = {
   en: {
     homeNav: "Home",
@@ -119,8 +120,16 @@ const translations = {
     noResults: "No tasks match your search or filters.",
     overdueFilter: "Overdue",
     todayFilter: "Today",
-    sortAscending: "Sort by earliest deadline",
-    sortDescending: "Sort by latest deadline",
+    sortBy: "Sort by",
+    sortOptions: "Sort options",
+    sortDeadline: "Deadline",
+    sortFollowUpDate: "Follow-up date",
+    sortTitle: "Task name",
+    sortCategory: "Category",
+    sortDirection: "Direction",
+    sortDirectionLabel: "Sort direction",
+    ascending: "Ascending",
+    descending: "Descending",
     confirmDiscardTitle: "Discard unsaved changes?",
     confirmDiscardMessage: "Your changes will be lost.",
     discard: "Discard",
@@ -207,8 +216,16 @@ const translations = {
     noResults: "ไม่พบงานที่ตรงกับคำค้นหาหรือตัวกรอง",
     overdueFilter: "เกินกำหนด",
     todayFilter: "วันนี้",
-    sortAscending: "เรียงกำหนดส่งเร็วที่สุด",
-    sortDescending: "เรียงกำหนดส่งช้าที่สุด",
+    sortBy: "เรียงตาม",
+    sortOptions: "ตัวเลือกการเรียง",
+    sortDeadline: "วันกำหนดส่ง",
+    sortFollowUpDate: "วันที่ติดตามผล",
+    sortTitle: "ชื่องาน",
+    sortCategory: "หมวดหมู่",
+    sortDirection: "ทิศทาง",
+    sortDirectionLabel: "ทิศทางการเรียง",
+    ascending: "จากน้อยไปมาก",
+    descending: "จากมากไปน้อย",
     confirmDiscardTitle: "ต้องการทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึกหรือไม่?",
     confirmDiscardMessage: "การเปลี่ยนแปลงที่ทำไว้จะหายไป",
     discard: "ทิ้งการเปลี่ยนแปลง",
@@ -285,6 +302,8 @@ const tabButtons = document.querySelectorAll(".task-controls__tab");
 const filterPills = document.querySelectorAll(".task-filters__pill");
 const searchInput = document.getElementById("searchInput");
 const btnSort = document.getElementById("btnSort");
+const sortMenu = document.getElementById("sortMenu");
+const btnSortDirection = document.getElementById("btnSortDirection");
 
 // Modal Elements
 const addModal = document.getElementById("addModal");
@@ -322,11 +341,17 @@ function t(key, ...args) {
 }
 
 function updateSortButton() {
-  const sortLabel = sortAsc ? t("sortAscending") : t("sortDescending");
+  const sortLabel = `${t("sortBy")} ${t(`sort${sortBy[0].toUpperCase()}${sortBy.slice(1)}`)}: ${t(sortAsc ? "ascending" : "descending")}`;
   btnSort.title = sortLabel;
   btnSort.setAttribute("aria-label", sortLabel);
-  btnSort.setAttribute("aria-pressed", String(sortAsc));
+  btnSort.setAttribute("aria-expanded", String(!sortMenu.hidden));
+  sortMenu.setAttribute("aria-label", t("sortOptions"));
   btnSort.dataset.sortDirection = sortAsc ? "ascending" : "descending";
+  sortMenu.querySelectorAll("[data-sort-option]").forEach(option => {
+    option.setAttribute("aria-pressed", String(option.dataset.sortOption === sortBy));
+  });
+  btnSortDirection.textContent = t(sortAsc ? "ascending" : "descending");
+  btnSortDirection.setAttribute("aria-label", `${t("sortDirectionLabel")}: ${t(sortAsc ? "ascending" : "descending")}`);
 }
 
 function applyTheme() {
@@ -661,11 +686,21 @@ function renderTasks() {
     );
   }
 
-  // 4) เรียงลำดับตามวันที่
+  // 4) เรียงตามเกณฑ์ที่เลือก
   filtered.sort((a, b) => {
-    const dateA = new Date(a.deadlineDate);
-    const dateB = new Date(b.deadlineDate);
-    return sortAsc ? dateA - dateB : dateB - dateA;
+    let comparison = 0;
+    if (sortBy === "deadline") {
+      comparison = a.deadlineDate.localeCompare(b.deadlineDate);
+    } else if (sortBy === "followUpDate") {
+      if (!a.followUpDate && b.followUpDate) return 1;
+      if (a.followUpDate && !b.followUpDate) return -1;
+      comparison = (a.followUpDate || "").localeCompare(b.followUpDate || "");
+    } else if (sortBy === "title") {
+      comparison = a.title.localeCompare(b.title, currentLanguage, { sensitivity: "base" });
+    } else if (sortBy === "category") {
+      comparison = getCategoryLabel(a.category).localeCompare(getCategoryLabel(b.category), currentLanguage, { sensitivity: "base" });
+    }
+    return sortAsc ? comparison : -comparison;
   });
 
   // 5) สร้าง HTML ของแต่ละการ์ด
@@ -674,21 +709,32 @@ function renderTasks() {
     return;
   }
 
-  const taskGroups = filtered.reduce((groups, task) => {
-    let group = groups[groups.length - 1];
-    if (!group || group.deadlineDate !== task.deadlineDate) {
-      group = { deadlineDate: task.deadlineDate, tasks: [] };
-      groups.push(group);
-    }
-    group.tasks.push(task);
-    return groups;
-  }, []);
+  const taskGroups = sortBy === "deadline"
+    ? filtered.reduce((groups, task) => {
+      let group = groups[groups.length - 1];
+      if (!group || group.deadlineDate !== task.deadlineDate) {
+        group = { deadlineDate: task.deadlineDate, tasks: [] };
+        groups.push(group);
+      }
+      group.tasks.push(task);
+      return groups;
+    }, [])
+    : [{ deadlineDate: null, tasks: filtered }];
 
   taskListContainer.innerHTML = taskGroups.map(group => {
-    const { day, year } = formatDateParts(group.deadlineDate, group.tasks[0].displayDayOverride);
-    const isUrgent = group.tasks.some(task =>
-      getDaysLeft(task.deadlineDate) <= 3 && task.status === "in-progress"
-    );
+    let deadlineHeading = "";
+    if (group.deadlineDate) {
+      const { day, year } = formatDateParts(group.deadlineDate, group.tasks[0].displayDayOverride);
+      const isUrgent = group.tasks.some(task =>
+        getDaysLeft(task.deadlineDate) <= 3 && task.status === "in-progress"
+      );
+      deadlineHeading = `
+        <div class="task-card__deadline-heading">
+          <span class="task-card__deadline-label">${t("deadlineHeading")}</span>
+          <strong class="task-card__deadline-day task-card__deadline-date ${isUrgent ? "task-card__deadline-date--urgent" : ""}">${escapeHtml(day)} ${escapeHtml(year)}</strong>
+        </div>
+      `;
+    }
     const taskCardsHTML = group.tasks.map(task => {
       const daysLeft = getDaysLeft(task.deadlineDate);
       const isUrgent = daysLeft <= 3;
@@ -798,10 +844,7 @@ function renderTasks() {
 
     return `
       <article class="task-list__group">
-        <div class="task-card__deadline-heading">
-          <span class="task-card__deadline-label">${t("deadlineHeading")}</span>
-          <strong class="task-card__deadline-day task-card__deadline-date ${isUrgent ? "task-card__deadline-date--urgent" : ""}">${escapeHtml(day)} ${escapeHtml(year)}</strong>
-        </div>
+        ${deadlineHeading}
         <div class="task-card task-card--group">
           ${taskCardsHTML}
         </div>
@@ -1068,11 +1111,40 @@ searchInput.addEventListener("input", (e) => {
 searchQuery = e.target.value;
 renderTasks();
 });
-// เรียงลำดับวันที่
+// เปิดตัวเลือกการเรียงลำดับ
 btnSort.addEventListener("click", () => {
+sortMenu.hidden = !sortMenu.hidden;
+updateSortButton();
+});
+sortMenu.addEventListener("click", event => {
+const option = event.target instanceof Element ? event.target.closest("[data-sort-option]") : null;
+if (option) {
+  sortBy = option.dataset.sortOption;
+  sortAsc = true;
+  sortMenu.hidden = true;
+  updateSortButton();
+  renderTasks();
+  btnSort.focus();
+  return;
+}
+});
+btnSortDirection.addEventListener("click", () => {
 sortAsc = !sortAsc;
 updateSortButton();
 renderTasks();
+});
+document.addEventListener("click", event => {
+const sortControl = btnSort.parentElement;
+if (event.target instanceof Node && !sortControl.contains(event.target) && !sortMenu.hidden) {
+  sortMenu.hidden = true;
+  updateSortButton();
+}
+});
+document.addEventListener("keydown", event => {
+if (event.key !== "Escape" || sortMenu.hidden) return;
+sortMenu.hidden = true;
+updateSortButton();
+btnSort.focus();
 });
 themeToggle.addEventListener("click", () => {
   const modes = ["system", "light", "dark"];
