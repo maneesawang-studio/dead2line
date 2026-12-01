@@ -191,134 +191,135 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../../Css/global.css">
+
 </head>
-<body class="site-page site-page--mobile-flow" data-auth-page="public" data-site-title="faqTitle" data-site-description="faqDescription" data-nav-active="faq">
-  <nav class="site-navigation">
-    <div class="site-navigation__inner">
-      <a class="brand" href="../" aria-label="Deadline">
+<body class="dl-site-page dl-site-page--mobile-flow" data-auth-page="public" data-site-title="faqTitle" data-site-description="faqDescription" data-nav-active="faq">
+  <nav class="dl-site-navigation">
+    <div class="dl-site-navigation__inner">
+      <a class="dl-brand" href="../" aria-label="Deadline">
         <img src="../Asset/Deadline-512.png" alt="Deadline">
-        <span class="brand__name">Deadline<span class="brand__dot">.</span></span>
+        <span class="dl-brand__name">Deadline<span class="dl-brand__dot">.</span></span>
       </a>
-      <div class="account-menu">
-        <button type="button" class="account-menu__trigger" id="btnProfile" aria-expanded="false" aria-label="Open settings menu" hidden>
+      <div class="dl-account-menu">
+        <button type="button" class="dl-account-menu__trigger" id="btnProfile" aria-expanded="false" aria-label="Open settings menu" hidden>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.17 1.18a2 2 0 0 1-1 1.48l-.43.25a2 2 0 0 1-1.78.09l-1.07-.48a2 2 0 0 0-2.5.73l-.22.38a2 2 0 0 0 .5 2.55l.9.72a2 2 0 0 1 .71 1.65v.5a2 2 0 0 1-.71 1.65l-.9.72a2 2 0 0 0-.5 2.55l.22.38a2 2 0 0 0 2.5.73l1.07-.48a2 2 0 0 1 1.78.09l.43.25a2 2 0 0 1 1 1.48l.17 1.18A2 2 0 0 0 11.78 22h.44a2 2 0 0 0 2-1.72l.17-1.18a2 2 0 0 1 1-1.48l.43-.25a2 2 0 0 1 1.78-.09l1.07.48a2 2 0 0 0 2.5-.73l.22-.38a2 2 0 0 0-.5-2.55l-.9-.72a2 2 0 0 1-.71-1.65v-.5a2 2 0 0 1 .71-1.65l.9-.72a2 2 0 0 0 .5-2.55l-.22-.38a2 2 0 0 0-2.5-.73l-1.07.48a2 2 0 0 1-1.78-.09l-.43-.25a2 2 0 0 1-1-1.48l-.17-1.18A2 2 0 0 0 12.22 2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
         </button>
-        <div class="account-menu__panel" id="profileMenu">
-          <div class="account-menu__account">
+        <div class="dl-account-menu__panel" id="profileMenu">
+          <div class="dl-account-menu__account">
             <span data-site-i18n="account">Account</span>
             <strong id="accountEmail" data-site-i18n="previewAccount">Not signed in</strong>
           </div>
-          <p class="status-message" id="authStatus" role="status" aria-live="polite" hidden></p>
-          <button type="button" class="account-menu__item account-menu__item--theme" id="themeToggle">
-            <span class="account-menu__theme-icon" aria-hidden="true">
+          <p class="dl-status-message" id="authStatus" role="status" aria-live="polite" hidden></p>
+          <button type="button" class="dl-account-menu__item dl-account-menu__item--theme" id="themeToggle">
+            <span class="dl-account-menu__theme-icon" aria-hidden="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="3"></circle>
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
               </svg>
             </span>
             <span id="themeLabel" data-site-i18n="switchTheme">Switch theme</span>
-            <span class="account-menu__state" id="themeState">Light</span>
+            <span class="dl-account-menu__state" id="themeState">Light</span>
           </button>
-          <button type="button" class="account-menu__item account-menu__item--theme" id="languageToggle">
-            <span class="account-menu__theme-icon" aria-hidden="true">
+          <button type="button" class="dl-account-menu__item dl-account-menu__item--theme" id="languageToggle">
+            <span class="dl-account-menu__theme-icon" aria-hidden="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
               </svg>
             </span>
             <span id="languageLabel" data-site-i18n="language">Language</span>
-            <span class="account-menu__state" id="languageState">English</span>
+            <span class="dl-account-menu__state" id="languageState">English</span>
           </button>
-          <a class="account-menu__item account-menu__item--link" href="../settings/" data-site-i18n="settings">Settings and privacy</a>
-          <a class="account-menu__item account-menu__item--link" href="../login/" id="loginMenuLink" data-site-i18n="signIn">Sign in</a>
+          <a class="dl-account-menu__item dl-account-menu__item--link" href="../settings/" data-site-i18n="settings">Settings and privacy</a>
+          <a class="dl-account-menu__item dl-account-menu__item--link" href="../login/" id="loginMenuLink" data-site-i18n="signIn">Sign in</a>
           <hr>
-          <button type="button" class="account-menu__item account-menu__item--sign-out" id="signOutButton" data-site-i18n="signOut" hidden>Sign out</button>
+          <button type="button" class="dl-account-menu__item dl-account-menu__item--sign-out" id="signOutButton" data-site-i18n="signOut" hidden>Sign out</button>
         </div>
       </div>
     </div>
   </nav>
 
-  <main class="site-page__main site-page__main--faq">
-    <a class="site-page__mobile-back" href="../../settings/" aria-label="Back to settings" data-site-i18n-aria-label="backToSettings">
+  <main class="dl-site-page__main dl-site-page__main--faq">
+    <a class="dl-site-page__mobile-back" href="../../settings/" aria-label="Back to settings" data-site-i18n-aria-label="backToSettings">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m15 18-6-6 6-6"></path>
       </svg>
     </a>
-    <header class="site-page__header">
-      <p class="site-page__eyebrow" data-site-i18n="helpCenterEyebrow">Help center</p>
+    <header class="dl-site-page__header">
+      <p class="dl-site-page__eyebrow" data-site-i18n="helpCenterEyebrow">Help center</p>
       <h1 data-site-i18n="faqTitle">Frequently asked questions</h1>
-      <p class="site-page__lead" data-site-i18n="faqIntro">Find practical guidance for managing tasks, using your account, and understanding what Deadline can and cannot do.</p>
+      <p class="dl-site-page__lead" data-site-i18n="faqIntro">Find practical guidance for managing tasks, using your account, and understanding what Deadline can and cannot do.</p>
     </header>
 
-    <section class="faq-list" aria-label="Frequently asked questions" data-site-i18n-aria-label="faqListLabel">
-      <details class="site-card faq-list__item" open>
+    <section class="dl-faq-list" aria-label="Frequently asked questions" data-site-i18n-aria-label="faqListLabel">
+      <details class="dl-site-card dl-faq-list__item" open>
         <summary data-site-i18n="faqAddQuestion">How do I add a task?</summary>
         <p data-site-i18n="faqAddAnswer">On the Tasks page, select + Add, then enter a task title and deadline. Category, time, notes, and subtasks are optional.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqCategoryQuestion">Which task categories can I use?</summary>
         <p data-site-i18n="faqCategoryAnswer">Choose Jobs, Study, Freelance, or Finance when creating or editing a task. Categories help you filter and scan your task list.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqFollowUpQuestion">What is the follow-up date for?</summary>
         <p data-site-i18n="faqFollowUpAnswer">A follow-up date is an optional date shown on the task to help you remember when to check on it again. It does not trigger a notification.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqSubtasksQuestion">How do subtasks work?</summary>
         <p data-site-i18n="faqSubtasksAnswer">Add smaller steps to a task and check them off as you go. Subtasks help you track progress, but they do not automatically finish the main task.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqEditQuestion">Can I edit or delete a task?</summary>
         <p data-site-i18n="faqEditAnswer">Yes. Open the task actions to edit its details or choose delete. Deletion removes that task from your account and cannot currently be undone in the app.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqProgressQuestion">How do I mark a task as finished?</summary>
         <p data-site-i18n="faqProgressAnswer">Select the checkmark on a task card. The task will then appear under Finished.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqUrgentQuestion">What does the red badge mean?</summary>
         <p data-site-i18n="faqUrgentAnswer">It marks an in-progress task that's due within three days or already overdue.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqThemeQuestion">How do I change the theme or language?</summary>
         <p data-site-i18n="faqThemeAnswer">Select the gear icon on the Tasks page to open the settings menu, then choose a theme or language.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqLoginQuestion">How do I sign in?</summary>
         <p data-site-i18n="faqLoginAnswer">Sign in with your Deadline account email and password. If you don't have an account, select Sign up.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqDataQuestion">Can other users see my tasks?</summary>
         <p data-site-i18n="faqDataAnswer">No. Your tasks are saved to your account and kept separate from other users' tasks.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqRecoveryQuestion">What if I forget my password?</summary>
         <p data-site-i18n="faqRecoveryAnswer">On the sign-in page, enter your email and select Forgot password? Use the link in your email to choose a new password. If it expires, request another link.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqRemindersQuestion">Will Deadline remind me about upcoming tasks?</summary>
         <p data-site-i18n="faqRemindersAnswer">Deadline doesn't send push or email reminders yet. Open your task list to check upcoming and overdue work.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqOfflineQuestion">Can I use Deadline without internet?</summary>
         <p data-site-i18n="faqOfflineAnswer">No. Installing Deadline adds an app-like shortcut, but you need an internet connection to load or update your tasks.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqBackupQuestion">Can I export or restore my tasks?</summary>
         <p data-site-i18n="faqBackupAnswer">The app doesn't currently provide a user-facing export or restore option. Keep a separate copy of critical information.</p>
       </details>
-      <details class="site-card faq-list__item">
+      <details class="dl-site-card dl-faq-list__item">
         <summary data-site-i18n="faqAccountQuestion">How do I delete my account?</summary>
         <p data-site-i18n="faqAccountAnswer">You can delete individual tasks from your dashboard, but account deletion isn't available in settings. Use the contact form to request account deletion.</p>
         <a href="/contact/" data-site-i18n="contactPageLink">Contact support</a>
       </details>
     </section>
 
-    <a class="site-page__back-link" href="../../settings/" data-site-i18n="backToSettings">Back to settings</a>
+    <a class="dl-site-page__back-link" href="../../settings/" data-site-i18n="backToSettings">Back to settings</a>
   </main>
 
-  <footer class="site-footer" data-site-i18n="footerNote">Stay organized and keep your deadlines in sight.</footer>
+  <footer class="dl-site-footer" data-site-i18n="footerNote">Stay organized and keep your deadlines in sight.</footer>
 
   <script src="../site-pages.js"></script>
   <script src="../supabase-config.js"></script>

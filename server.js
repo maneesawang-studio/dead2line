@@ -19,7 +19,6 @@ const contentTypes = {
 };
 const publicRootFiles = new Set([
   "index.html",
-  "style.css",
   "script.js",
   "site-pages.js",
   "supabase-config.js",
@@ -29,7 +28,7 @@ const publicRootFiles = new Set([
   "robots.txt",
   "sitemap.xml"
 ]);
-const publicDirectories = new Set(["app", "Asset", "about", "contact", "en", "faq", "install", "login", "privacy", "settings", "signup", "th"]);
+const publicDirectories = new Set(["app", "Asset", "about", "contact", "Css", "en", "faq", "install", "login", "privacy", "settings", "signup", "th"]);
 
 const server = http.createServer((request, response) => {
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -101,7 +100,7 @@ const server = http.createServer((request, response) => {
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-Frame-Options": "DENY",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co"
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-Bk1an8YRVBLK5PWAZLzf9cwHNGLA1RxcJuJalkAHN9E=' 'sha256-kEttUHsFTQEm/M3nydsghOIbD2TMViA8cHHlxSRr64M=' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co"
       });
       response.end(request.method === "HEAD" ? undefined : contents);
     });

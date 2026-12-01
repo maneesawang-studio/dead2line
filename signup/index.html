@@ -40,38 +40,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../Css/global.css">
 </head>
-<body class="site-page" data-auth-page="signup" data-site-title="signUpTitle">
-  <nav class="site-navigation" id="siteNavigation"></nav>
+<body class="dl-site-page" data-auth-page="signup" data-site-title="signUpTitle">
+  <nav class="dl-site-navigation" id="siteNavigation"></nav>
 
-  <main class="site-page__main site-page__main--login">
-    <section class="site-card login-card" aria-labelledby="signUpHeading">
-      <div class="login-card__brand">
+  <main class="dl-site-page__main dl-site-page__main--login">
+    <section class="dl-site-card dl-login-card" aria-labelledby="signUpHeading">
+      <div class="dl-login-card__brand">
         <img src="../Asset/Deadline-512.png" alt="">
-        <span>Deadline<span class="brand__dot">.</span></span>
+        <span>Deadline<span class="dl-brand__dot">.</span></span>
       </div>
       <h1 id="signUpHeading" data-site-i18n="signUpHeading">Create your account</h1>
-      <p class="site-page__lead" data-site-i18n="signUpLead">Create an account to organize your tasks and deadlines.</p>
+      <p class="dl-site-page__lead" data-site-i18n="signUpLead">Create an account to organize your tasks and deadlines.</p>
 
-      <form id="signUpForm" class="login-card__form" method="post">
-        <div class="site-form-field">
+      <form id="signUpForm" class="dl-login-card__form" method="post">
+        <div class="dl-site-form-field">
           <label for="signUpEmail" data-site-i18n="email">Email</label>
           <input type="email" id="signUpEmail" name="email" autocomplete="email" required>
         </div>
-        <div class="site-form-field">
+        <div class="dl-site-form-field">
           <label for="signUpPassword" data-site-i18n="password">Password</label>
           <input type="password" id="signUpPassword" name="password" autocomplete="new-password" required>
         </div>
-        <div class="site-form-field">
+        <div class="dl-site-form-field">
           <label for="signUpPasswordConfirm" data-site-i18n="confirmPassword">Confirm password</label>
           <input type="password" id="signUpPasswordConfirm" name="password-confirm" autocomplete="new-password" required>
         </div>
-        <p class="status-message" id="authStatus" role="status" aria-live="polite" hidden></p>
-        <button class="site-button" id="signUpSubmit" type="submit" data-site-i18n="signUpButton">Create account</button>
+        <p class="dl-status-message" id="authStatus" role="status" aria-live="polite" hidden></p>
+        <button class="dl-site-button" id="signUpSubmit" type="submit" data-site-i18n="signUpButton">Create account</button>
       </form>
 
-      <p class="login-card__note">
+      <p class="dl-login-card__note">
         <span data-site-i18n="alreadyAccount">Already have an account?</span>
         <a href="../login/" data-site-i18n="signIn">Sign in</a>
       </p>

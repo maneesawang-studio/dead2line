@@ -66,156 +66,157 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- ลิงก์ไปยังไฟล์ CSS -->
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../Css/global.css">
+
 </head>
 <body data-auth-page="dashboard" data-nav-active="tasks">
 
   <!-- แถบเมนูด้านบน -->
-  <nav class="site-navigation">
-    <div class="site-navigation__inner">
-    <a class="brand" href="../" aria-label="Deadline">
+  <nav class="dl-site-navigation">
+    <div class="dl-site-navigation__inner">
+    <a class="dl-brand" href="../" aria-label="Deadline">
       <img src="../Asset/Deadline-512.png" alt="Deadline">
-      <span class="brand__name">Deadline<span class="brand__dot">.</span></span>
+      <span class="dl-brand__name">Deadline<span class="dl-brand__dot">.</span></span>
     </a>
-    <div class="account-menu">
-      <button type="button" class="account-menu__trigger" id="btnProfile" aria-expanded="false" aria-label="Open settings menu" hidden>
+    <div class="dl-account-menu">
+      <button type="button" class="dl-account-menu__trigger" id="btnProfile" aria-expanded="false" aria-label="Open settings menu" hidden>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.17 1.18a2 2 0 0 1-1 1.48l-.43.25a2 2 0 0 1-1.78.09l-1.07-.48a2 2 0 0 0-2.5.73l-.22.38a2 2 0 0 0 .5 2.55l.9.72a2 2 0 0 1 .71 1.65v.5a2 2 0 0 1-.71 1.65l-.9.72a2 2 0 0 0-.5 2.55l.22.38a2 2 0 0 0 2.5.73l1.07-.48a2 2 0 0 1 1.78.09l.43.25a2 2 0 0 1 1 1.48l.17 1.18A2 2 0 0 0 11.78 22h.44a2 2 0 0 0 2-1.72l.17-1.18a2 2 0 0 1 1-1.48l.43-.25a2 2 0 0 1 1.78-.09l1.07.48a2 2 0 0 0 2.5-.73l.22-.38a2 2 0 0 0-.5-2.55l-.9-.72a2 2 0 0 1-.71-1.65v-.5a2 2 0 0 1 .71-1.65l.9-.72a2 2 0 0 0 .5-2.55l-.22-.38a2 2 0 0 0-2.5-.73l-1.07.48a2 2 0 0 1-1.78-.09l-.43-.25a2 2 0 0 1-1-1.48l-.17-1.18A2 2 0 0 0 12.22 2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
       </button>
-      <div class="account-menu__panel" id="profileMenu">
-        <div class="account-menu__account">
+      <div class="dl-account-menu__panel" id="profileMenu">
+        <div class="dl-account-menu__account">
           <span id="accountLabel">Logged-in account</span>
           <strong id="accountEmail" data-i18n="previewAccount">Not signed in</strong>
         </div>
-        <p class="status-message" id="authStatus" role="status" aria-live="polite" hidden></p>
-        <button type="button" class="account-menu__item account-menu__item--theme" id="themeToggle">
-          <span class="account-menu__theme-icon" aria-hidden="true">
+        <p class="dl-status-message" id="authStatus" role="status" aria-live="polite" hidden></p>
+        <button type="button" class="dl-account-menu__item dl-account-menu__item--theme" id="themeToggle">
+          <span class="dl-account-menu__theme-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3"></circle>
               <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
             </svg>
           </span>
           <span id="themeLabel">Switch theme</span>
-          <span class="account-menu__state" id="themeState">Light</span>
+          <span class="dl-account-menu__state" id="themeState">Light</span>
         </button>
-        <button type="button" class="account-menu__item account-menu__item--theme" id="languageToggle">
-          <span class="account-menu__theme-icon" aria-hidden="true">
+        <button type="button" class="dl-account-menu__item dl-account-menu__item--theme" id="languageToggle">
+          <span class="dl-account-menu__theme-icon" aria-hidden="true">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"></circle>
               <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
             </svg>
           </span>
           <span id="languageLabel">Language</span>
-          <span class="account-menu__state" id="languageState">English</span>
+          <span class="dl-account-menu__state" id="languageState">English</span>
         </button>
-        <a class="account-menu__item account-menu__item--link" href="../settings/" data-i18n="settings">Settings and privacy</a>
-        <a class="account-menu__item account-menu__item--link" id="loginMenuLink" href="../login/" data-i18n="signIn">Sign in</a>
+        <a class="dl-account-menu__item dl-account-menu__item--link" href="../settings/" data-i18n="settings">Settings and privacy</a>
+        <a class="dl-account-menu__item dl-account-menu__item--link" id="loginMenuLink" href="../login/" data-i18n="signIn">Sign in</a>
         <hr>
-        <button type="button" class="account-menu__item account-menu__item--sign-out" id="signOutButton" data-i18n="signOut" hidden>Sign out</button>
+        <button type="button" class="dl-account-menu__item dl-account-menu__item--sign-out" id="signOutButton" data-i18n="signOut" hidden>Sign out</button>
       </div>
     </div>
     </div>
   </nav>
 
   <!-- พื้นที่เนื้อหาหลัก -->
-  <main class="page-container">
+  <main class="dl-page-container">
     
-    <p class="task-operation-status" id="taskOperationStatus" role="alert" aria-live="polite" hidden></p>
+    <p class="dl-task-operation-status" id="taskOperationStatus" role="alert" aria-live="polite" hidden></p>
 
     <!-- แถบสรุปสถานะ และปุ่ม + Add -->
-    <section class="dashboard-summary">
-      <div class="dashboard-summary__stats">
-        <div class="dashboard-stat">
-          <span class="dashboard-stat__label dashboard-stat__label--blue" data-i18n="inProgress">In progress</span>
-          <span class="dashboard-stat__value" id="countInProgress">0</span>
+    <section class="dl-dashboard-summary">
+      <div class="dl-dashboard-summary__stats">
+        <div class="dl-dashboard-stat">
+          <span class="dl-dashboard-stat__label dl-dashboard-stat__label--blue" data-i18n="inProgress">In progress</span>
+          <span class="dl-dashboard-stat__value" id="countInProgress">0</span>
         </div>
-        <span class="dashboard-summary__divider" aria-hidden="true"></span>
-        <div class="dashboard-stat">
-          <span class="dashboard-stat__label dashboard-stat__label--red" data-i18n="urgentFilter">(≤ 3 days)</span>
-          <span class="dashboard-stat__value" id="countUrgent">0</span>
+        <span class="dl-dashboard-summary__divider" aria-hidden="true"></span>
+        <div class="dl-dashboard-stat">
+          <span class="dl-dashboard-stat__label dl-dashboard-stat__label--red" data-i18n="urgentFilter">(≤ 3 days)</span>
+          <span class="dl-dashboard-stat__value" id="countUrgent">0</span>
         </div>
-        <span class="dashboard-summary__divider" aria-hidden="true"></span>
-        <div class="dashboard-stat">
-          <span class="dashboard-stat__label dashboard-stat__label--green" data-i18n="finish">Finished</span>
-          <span class="dashboard-stat__value" id="countFinish">0</span>
+        <span class="dl-dashboard-summary__divider" aria-hidden="true"></span>
+        <div class="dl-dashboard-stat">
+          <span class="dl-dashboard-stat__label dl-dashboard-stat__label--green" data-i18n="finish">Finished</span>
+          <span class="dl-dashboard-stat__value" id="countFinish">0</span>
         </div>
       </div>
 
-      <button class="button-add" id="btnOpenModal">
-        <span class="button-add__icon">+</span>
+      <button class="dl-button-add" id="btnOpenModal">
+        <span class="dl-button-add__icon">+</span>
         <span data-i18n="add">Add</span>
       </button>
     </section>
 
     <!-- แถบควบคุม: สลับแท็บ (In progress / Finished) และช่องค้นหา -->
-    <section class="task-controls">
-      <div class="task-controls__tabs">
-        <button class="task-controls__tab task-controls__tab--active" type="button" data-tab="in-progress" aria-pressed="true" data-i18n="inProgress">In progress</button>
-        <button class="task-controls__tab" type="button" data-tab="finish" aria-pressed="false" data-i18n="finish">Finished</button>
+    <section class="dl-task-controls">
+      <div class="dl-task-controls__tabs">
+        <button class="dl-task-controls__tab dl-task-controls__tab--active" type="button" data-tab="in-progress" aria-pressed="true" data-i18n="inProgress">In progress</button>
+        <button class="dl-task-controls__tab" type="button" data-tab="finish" aria-pressed="false" data-i18n="finish">Finished</button>
       </div>
 
-      <div class="task-controls__search-group">
-        <div class="task-controls__search">
+      <div class="dl-task-controls__search-group">
+        <div class="dl-task-controls__search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
           <input type="text" id="searchInput" aria-label="Search tasks" placeholder="Search tasks">
         </div>
-        <div class="task-controls__sort">
-          <button class="task-controls__sort-button" id="btnSort" type="button" title="Sort by deadline: ascending" aria-label="Sort by deadline: ascending" aria-controls="sortMenu" aria-expanded="false" data-sort-direction="ascending">
+        <div class="dl-task-controls__sort">
+          <button class="dl-task-controls__sort-button" id="btnSort" type="button" title="Sort by deadline: ascending" aria-label="Sort by deadline: ascending" aria-controls="sortMenu" aria-expanded="false" data-sort-direction="ascending">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <g class="task-controls__sort-arrow task-controls__sort-arrow--ascending">
+              <g class="dl-task-controls__sort-arrow dl-task-controls__sort-arrow--ascending">
                 <path d="M7 20V4"></path>
                 <path d="m3 8 4-4 4 4"></path>
               </g>
-              <g class="task-controls__sort-arrow task-controls__sort-arrow--descending">
+              <g class="dl-task-controls__sort-arrow dl-task-controls__sort-arrow--descending">
                 <path d="M17 4v16"></path>
                 <path d="m13 16 4 4 4-4"></path>
               </g>
             </svg>
           </button>
-          <div class="task-controls__sort-menu" id="sortMenu" aria-label="Sort options" hidden>
-            <span class="task-controls__sort-menu-label" data-i18n="sortBy">Sort by</span>
-            <button type="button" class="task-controls__sort-option" data-sort-option="deadline" aria-pressed="true" data-i18n="sortDeadline">Deadline</button>
-            <button type="button" class="task-controls__sort-option" data-sort-option="followUpDate" aria-pressed="false" data-i18n="sortFollowUpDate">Follow-up date</button>
-            <button type="button" class="task-controls__sort-option" data-sort-option="title" aria-pressed="false" data-i18n="sortTitle">Task name</button>
-            <button type="button" class="task-controls__sort-option" data-sort-option="category" aria-pressed="false" data-i18n="sortCategory">Category</button>
-            <div class="task-controls__sort-menu-divider"></div>
-            <span class="task-controls__sort-menu-label" data-i18n="sortDirection">Direction</span>
-            <button type="button" class="task-controls__sort-direction" id="btnSortDirection">Ascending</button>
+          <div class="dl-task-controls__sort-menu" id="sortMenu" aria-label="Sort options" hidden>
+            <span class="dl-task-controls__sort-menu-label" data-i18n="sortBy">Sort by</span>
+            <button type="button" class="dl-task-controls__sort-option" data-sort-option="deadline" aria-pressed="true" data-i18n="sortDeadline">Deadline</button>
+            <button type="button" class="dl-task-controls__sort-option" data-sort-option="followUpDate" aria-pressed="false" data-i18n="sortFollowUpDate">Follow-up date</button>
+            <button type="button" class="dl-task-controls__sort-option" data-sort-option="title" aria-pressed="false" data-i18n="sortTitle">Task name</button>
+            <button type="button" class="dl-task-controls__sort-option" data-sort-option="category" aria-pressed="false" data-i18n="sortCategory">Category</button>
+            <div class="dl-task-controls__sort-menu-divider"></div>
+            <span class="dl-task-controls__sort-menu-label" data-i18n="sortDirection">Direction</span>
+            <button type="button" class="dl-task-controls__sort-direction" id="btnSortDirection">Ascending</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- แถบตัวกรองหมวดหมู่ -->
-    <section class="task-filters" id="filterPills">
-      <button class="task-filters__pill task-filters__pill--active" type="button" data-filter="All" aria-pressed="true" data-i18n="all">All</button>
-      <button class="task-filters__pill" type="button" data-filter="urgent" aria-pressed="false" data-i18n="urgentFilter">(≤ 3 days)</button>
-      <button class="task-filters__pill" type="button" data-filter="Jobs" aria-pressed="false" data-i18n="jobs">Jobs</button>
-      <button class="task-filters__pill" type="button" data-filter="Study" aria-pressed="false" data-i18n="study">Study</button>
-      <button class="task-filters__pill" type="button" data-filter="Finance" aria-pressed="false" data-i18n="finance">Finance</button>
+    <section class="dl-task-filters" id="filterPills">
+      <button class="dl-task-filters__pill dl-task-filters__pill--active" type="button" data-filter="All" aria-pressed="true" data-i18n="all">All</button>
+      <button class="dl-task-filters__pill" type="button" data-filter="urgent" aria-pressed="false" data-i18n="urgentFilter">(≤ 3 days)</button>
+      <button class="dl-task-filters__pill" type="button" data-filter="Jobs" aria-pressed="false" data-i18n="jobs">Jobs</button>
+      <button class="dl-task-filters__pill" type="button" data-filter="Study" aria-pressed="false" data-i18n="study">Study</button>
+      <button class="dl-task-filters__pill" type="button" data-filter="Finance" aria-pressed="false" data-i18n="finance">Finance</button>
     </section>
 
     <!-- รายการงานจะถูกโหลดจากบัญชีและแสดงผลด้วย script.js -->
-    <section class="task-list" id="taskListContainer"></section>
+    <section class="dl-task-list" id="taskListContainer"></section>
 
   </main>
 
   <!-- หน้าต่าง Modal สำหรับเพิ่มงานใหม่ (เมื่อกดปุ่ม + Add) -->
-  <div class="modal" id="addModal">
-    <div class="modal__content">
-      <div class="modal__header">
+  <div class="dl-modal" id="addModal">
+    <div class="dl-modal__content">
+      <div class="dl-modal__header">
         <h3 id="modalTitle">Add task</h3>
-        <button class="modal__close-button" id="btnCloseModal" aria-label="Close">&times;</button>
+        <button class="dl-modal__close-button" id="btnCloseModal" aria-label="Close">&times;</button>
       </div>
-      <form id="addTaskForm" class="task-form">
-        <div class="form-field">
-          <label for="taskTitleInput"><span data-i18n="title">Task title</span> <span class="form-field__required">*</span></label>
+      <form id="addTaskForm" class="dl-task-form">
+        <div class="dl-form-field">
+          <label for="taskTitleInput"><span data-i18n="title">Task title</span> <span class="dl-form-field__required">*</span></label>
           <input type="text" id="taskTitleInput" required maxlength="120" placeholder="Enter a task title">
         </div>
-        <div class="form-row">
-          <div class="form-field">
+        <div class="dl-form-row">
+          <div class="dl-form-field">
             <label for="taskCategoryInput" data-i18n="category">Category</label>
             <select id="taskCategoryInput">
               <option value="Jobs" data-i18n="jobs">Jobs</option>
@@ -225,55 +226,55 @@
             </select>
           </div>
         </div>
-        <div class="form-row form-row--split">
-          <div class="form-field">
-            <label for="taskDateInput"><span data-i18n="deadline">Deadline</span> <span class="form-field__required">*</span></label>
+        <div class="dl-form-row dl-form-row--split">
+          <div class="dl-form-field">
+            <label for="taskDateInput"><span data-i18n="deadline">Deadline</span> <span class="dl-form-field__required">*</span></label>
             <input type="date" id="taskDateInput" required>
           </div>
-          <div class="form-field">
+          <div class="dl-form-field">
             <label for="taskTimeInput" data-i18n="timeOptional">Time (optional)</label>
             <input type="time" id="taskTimeInput">
           </div>
         </div>
-        <div class="form-field">
+        <div class="dl-form-field">
           <label for="taskFollowUpDateInput" data-i18n="followUpDate">Follow-up date (optional)</label>
           <input type="date" id="taskFollowUpDateInput">
         </div>
-        <div class="form-field">
+        <div class="dl-form-field">
           <label for="taskDescInput" data-i18n="details">Additional details (optional)</label>
           <textarea id="taskDescInput" rows="4" placeholder="Add any details or notes..."></textarea>
         </div>
-        <div class="task-form__subtask-section">
+        <div class="dl-task-form__subtask-section">
           <label data-i18n="subProgress">Subtasks</label>
           <div id="subtaskFormList"></div>
-          <button type="button" class="task-form__add-step-button" id="btnAddStep">
+          <button type="button" class="dl-task-form__add-step-button" id="btnAddStep">
             <span id="addStepLabel">Add step</span>
-            <span class="task-form__step-number" id="addStepNumber">1</span>
+            <span class="dl-task-form__step-number" id="addStepNumber">1</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
           </button>
         </div>
-        <div class="modal__footer">
-          <button type="button" class="button-delete" id="btnDeleteModal" hidden data-i18n="delete">Delete</button>
-          <button type="button" class="button-cancel" id="btnCancelModal" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="button-submit" data-i18n="save">Save</button>
+        <div class="dl-modal__footer">
+          <button type="button" class="dl-button-delete" id="btnDeleteModal" hidden data-i18n="delete">Delete</button>
+          <button type="button" class="dl-button-cancel" id="btnCancelModal" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="dl-button-submit" data-i18n="save">Save</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="modal" id="actionConfirmModal" aria-hidden="true">
-    <section class="modal__content modal__content--confirmation" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmMessage">
-      <div class="modal__header">
+  <div class="dl-modal" id="actionConfirmModal" aria-hidden="true">
+    <section class="dl-modal__content dl-modal__content--confirmation" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmMessage">
+      <div class="dl-modal__header">
         <h3 id="actionConfirmTitle">Confirm action</h3>
-        <button type="button" class="modal__close-button" id="actionConfirmClose" aria-label="Close">&times;</button>
+        <button type="button" class="dl-modal__close-button" id="actionConfirmClose" aria-label="Close">&times;</button>
       </div>
-      <p class="modal__message" id="actionConfirmMessage"></p>
-      <div class="modal__footer">
-        <button type="button" class="button-cancel" id="actionConfirmCancel" data-i18n="cancel">Cancel</button>
-        <button type="button" class="button-submit" id="actionConfirmAccept" data-i18n="confirm">Confirm</button>
+      <p class="dl-modal__message" id="actionConfirmMessage"></p>
+      <div class="dl-modal__footer">
+        <button type="button" class="dl-button-cancel" id="actionConfirmCancel" data-i18n="cancel">Cancel</button>
+        <button type="button" class="dl-button-submit" id="actionConfirmAccept" data-i18n="confirm">Confirm</button>
       </div>
     </section>
   </div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "deadline-v87";
+const CACHE_NAME = "deadline-v92";
 const BASE_URL = new URL("./", self.location.href);
 const CACHEABLE_DESTINATIONS = new Set(["document", "font", "image", "script", "style"]);
 const CORE_DOCUMENTS = new Set([
@@ -18,17 +18,13 @@ const CORE_ASSETS = [
   "app/index.html",
   "en/",
   "en/index.html",
-  "signup/",
-  "contact/",
-  "install/",
   "th/",
   "th/index.html",
-  "style.css",
+  "Css/global.css",
   "script.js",
   "site-pages.js",
   "supabase-auth.js",
   "supabase-config.js",
-  "Asset/supabase-js-2.119.2.js",
   "manifest.webmanifest",
   "Asset/Deadline-512.png",
   "Asset/Deadline-white-512.png",

@@ -141,8 +141,10 @@ const translations = {
     updateSubtaskFailed: "Couldn't update the subtask:",
     deleteTaskFailed: "Couldn't delete the task:",
     daysLeft: days => days === 1 ? "1 day left" : `${days} days left`,
+    daysLeftLabel: "Days left",
     dueToday: "Due today",
     daysOverdue: days => days === 1 ? "1 day overdue" : `${days} days overdue`,
+    daysOverdueLabel: "Days overdue",
     completed: "Finished",
     markFinished: "Mark as finished",
     moveToProgress: "Move back to In progress",
@@ -237,8 +239,10 @@ const translations = {
     updateSubtaskFailed: "อัปเดตงานย่อยไม่สำเร็จ:",
     deleteTaskFailed: "ลบงานไม่สำเร็จ:",
     daysLeft: days => `เหลืออีก ${days} วัน`,
+    daysLeftLabel: "วันเหลือ",
     dueToday: "ครบกำหนดวันนี้",
     daysOverdue: days => `เกินกำหนด ${days} วัน`,
+    daysOverdueLabel: "วันเกินกำหนด",
     completed: "เสร็จแล้ว",
     markFinished: "ทำเครื่องหมายว่าเสร็จแล้ว",
     moveToProgress: "ย้ายกลับไปกำลังทำ",
@@ -286,7 +290,7 @@ const translations = {
     confirm: "ยืนยัน"
   }
 };
-let currentLanguage = localStorage.getItem("deadline-language") === "th" ? "th" : "en";
+let currentLanguage = window.deadlineLanguage.getLanguage();
 let currentThemeMode = window.deadlineGetThemeMode();
 let currentTheme = window.deadlineGetThemePreference();
 
@@ -298,8 +302,8 @@ const countInProgressEl = document.getElementById("countInProgress");
 const countUrgentEl = document.getElementById("countUrgent");
 const countFinishEl = document.getElementById("countFinish");
 
-const tabButtons = document.querySelectorAll(".task-controls__tab");
-const filterPills = document.querySelectorAll(".task-filters__pill");
+const tabButtons = document.querySelectorAll(".dl-task-controls__tab");
+const filterPills = document.querySelectorAll(".dl-task-filters__pill");
 const searchInput = document.getElementById("searchInput");
 const btnSort = document.getElementById("btnSort");
 const sortMenu = document.getElementById("sortMenu");
@@ -321,7 +325,6 @@ const profileMenu = document.getElementById("profileMenu");
 const themeToggle = document.getElementById("themeToggle");
 const themeState = document.getElementById("themeState");
 const guestThemeToggle = document.getElementById("guestThemeToggle");
-const languageToggle = document.getElementById("languageToggle");
 const languageState = document.getElementById("languageState");
 const guestLanguageToggle = document.getElementById("guestLanguageToggle");
 const taskOperationStatus = document.getElementById("taskOperationStatus");
@@ -402,12 +405,12 @@ function applyLanguage() {
 
 function closeProfileMenu() {
   if (!profileMenu) return;
-  profileMenu.classList.remove("account-menu__panel--open");
+  profileMenu.classList.remove("dl-account-menu__panel--open");
   if (btnProfile) btnProfile.setAttribute("aria-expanded", "false");
 }
 
 function closeTaskActionMenus(returnFocus = false) {
-  taskListContainer.querySelectorAll(".task-card__action-menu:not([hidden])").forEach(menu => {
+  taskListContainer.querySelectorAll(".dl-task-card__action-menu:not([hidden])").forEach(menu => {
     menu.hidden = true;
     const trigger = menu.parentElement.querySelector('[data-action="toggle-task-menu"]');
     if (!trigger) return;
@@ -425,13 +428,13 @@ function showTaskModal() {
   if (scrollbarWidth > 0) {
     document.body.style.paddingRight = `${scrollbarWidth}px`;
   }
-  document.body.classList.add("site-page--modal-open");
+  document.body.classList.add("dl-site-page--modal-open");
   document.body.style.top = `-${modalScrollY}px`;
-  addModal.classList.add("modal--open");
+  addModal.classList.add("dl-modal--open");
   addModal.setAttribute("aria-hidden", "false");
-  document.querySelector(".modal__content").setAttribute("role", "dialog");
-  document.querySelector(".modal__content").setAttribute("aria-modal", "true");
-  document.querySelector(".modal__content").setAttribute("aria-labelledby", "modalTitle");
+  document.querySelector(".dl-modal__content").setAttribute("role", "dialog");
+  document.querySelector(".dl-modal__content").setAttribute("aria-modal", "true");
+  document.querySelector(".dl-modal__content").setAttribute("aria-labelledby", "modalTitle");
   requestAnimationFrame(() => document.getElementById("taskTitleInput").focus());
 }
 
@@ -442,9 +445,9 @@ async function hideTaskModal() {
     confirmLabelKey: "discard",
     destructive: true
   })) return;
-  addModal.classList.remove("modal--open");
+  addModal.classList.remove("dl-modal--open");
   addModal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("site-page--modal-open");
+  document.body.classList.remove("dl-site-page--modal-open");
   document.body.style.top = "";
   document.body.style.paddingRight = modalBodyPaddingRight;
   window.scrollTo(0, modalScrollY);
@@ -654,7 +657,7 @@ function updateStats() {
 function renderTasks() {
   updateStats();
   if (!taskDataReady) {
-    taskListContainer.innerHTML = `<div class="task-list__empty-state">${t("loadingTasks")}</div>`;
+    taskListContainer.innerHTML = `<div class="dl-task-list__empty-state">${t("loadingTasks")}</div>`;
     return;
   }
 
@@ -705,7 +708,7 @@ function renderTasks() {
 
   // 5) สร้าง HTML ของแต่ละการ์ด
   if (filtered.length === 0) {
-    taskListContainer.innerHTML = `<div class="task-list__empty-state">${t("noResults")}</div>`;
+    taskListContainer.innerHTML = `<div class="dl-task-list__empty-state">${t("noResults")}</div>`;
     return;
   }
 
@@ -729,9 +732,9 @@ function renderTasks() {
         getDaysLeft(task.deadlineDate) <= 3 && task.status === "in-progress"
       );
       deadlineHeading = `
-        <div class="task-card__deadline-heading">
-          <span class="task-card__deadline-label">${t("deadlineHeading")}</span>
-          <strong class="task-card__deadline-day task-card__deadline-date ${isUrgent ? "task-card__deadline-date--urgent" : ""}">${escapeHtml(day)} ${escapeHtml(year)}</strong>
+        <div class="dl-task-card__deadline-heading">
+          <span class="dl-task-card__deadline-label">${t("deadlineHeading")}</span>
+          <strong class="dl-task-card__deadline-day dl-task-card__deadline-date ${isUrgent ? "dl-task-card__deadline-date--urgent" : ""}">${escapeHtml(day)} ${escapeHtml(year)}</strong>
         </div>
       `;
     }
@@ -740,12 +743,12 @@ function renderTasks() {
       const isUrgent = daysLeft <= 3;
       const isCompleted = task.status === "finish";
       const badgeClass = isCompleted
-        ? "task-card__badge--completed"
+        ? "dl-task-card__badge--completed"
         : isUrgent
-          ? "task-card__badge--urgent"
+          ? "dl-task-card__badge--urgent"
           : daysLeft <= 7
-            ? "task-card__badge--normal"
-            : "task-card__badge--distant";
+            ? "dl-task-card__badge--normal"
+            : "dl-task-card__badge--distant";
       const deadlineTime = typeof task.deadlineTime === "string" ? task.deadlineTime.trim() : "";
       const followUpDate = task.followUpDate
         ? new Intl.DateTimeFormat(currentLanguage === "th" ? "th-TH-u-ca-buddhist" : "en-US", {
@@ -754,12 +757,42 @@ function renderTasks() {
           day: "numeric"
         }).format(new Date(`${task.followUpDate}T00:00:00`))
         : "";
+      const { day: mobileDeadlineDay, year: mobileDeadlineYear } = formatDateParts(task.deadlineDate, task.displayDayOverride);
+      const mobileDeadlineText = task.displayDayOverride
+        ? `${mobileDeadlineDay} ${mobileDeadlineYear}`
+        : new Intl.DateTimeFormat(currentLanguage === "th" ? "th-TH-u-ca-buddhist" : "en-US", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        }).format(new Date(`${task.deadlineDate}T00:00:00`));
 
       // ข้อความบน Badge แจ้งเตือนวัน
       let badgeText = t("daysLeft", daysLeft);
       if (daysLeft === 0) badgeText = t("dueToday");
       else if (daysLeft < 0) badgeText = t("daysOverdue", Math.abs(daysLeft));
       if (task.status === "finish") badgeText = t("completed");
+      const mobileStatusLabel = isCompleted
+        ? t("completed")
+        : daysLeft === 0
+          ? t("dueToday")
+          : daysLeft < 0
+            ? t("daysOverdueLabel")
+            : t("daysLeftLabel");
+      const mobileStatusHTML = isCompleted
+        ? `
+          <div class="dl-task-card__mobile-status dl-task-card__mobile-status--completed" aria-label="${escapeHtml(mobileStatusLabel)}">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m5 12 4 4L19 6"></path>
+            </svg>
+            <span>${escapeHtml(mobileStatusLabel)}</span>
+          </div>
+        `
+        : `
+          <div class="dl-task-card__mobile-status dl-task-card__badge ${badgeClass}" aria-label="${escapeHtml(badgeText)}">
+            ${daysLeft === 0 ? "" : `<strong>${Math.abs(daysLeft)}</strong>`}
+            <span>${escapeHtml(mobileStatusLabel)}</span>
+          </div>
+        `;
 
       // คำนวณส่วน Sub-progress (ถ้ามี subtasks)
       let subProgressHTML = "";
@@ -770,24 +803,24 @@ function renderTasks() {
 
         const subtasksListItems = task.subtasks.map(sub => `
           <li>
-            <label class="task-card__checkbox ${sub.done ? "task-card__checkbox--done" : ""}">
+            <label class="dl-task-card__checkbox ${sub.done ? "dl-task-card__checkbox--done" : ""}">
               <input type="checkbox" data-action="toggle-subtask" data-task-id="${escapeHtml(task.id)}" data-subtask-id="${escapeHtml(sub.id)}" ${sub.done ? "checked" : ""}>
-              <span class="task-card__checkmark"></span>
+              <span class="dl-task-card__checkmark"></span>
               ${escapeHtml(sub.text)}
             </label>
           </li>
         `).join("");
 
         subProgressHTML = `
-          <div class="task-card__subtasks">
-            <div class="task-card__progress-header">
+          <div class="dl-task-card__subtasks">
+            <div class="dl-task-card__progress-header">
               <span>${t("subProgressCount", doneCount, totalCount)}</span>
-              <span class="task-card__progress-percent">${percent}%</span>
+              <span class="dl-task-card__progress-percent">${percent}%</span>
             </div>
-            <div class="task-card__progress-track">
-              <div class="task-card__progress-fill" style="width: ${percent}%;"></div>
+            <div class="dl-task-card__progress-track">
+              <div class="dl-task-card__progress-fill" style="width: ${percent}%;"></div>
             </div>
-            <ul class="task-card__subtask-list">
+            <ul class="dl-task-card__subtask-list">
               ${subtasksListItems}
             </ul>
           </div>
@@ -795,16 +828,32 @@ function renderTasks() {
       }
 
       return `
-        <div class="task-card__group-item">
-          <div class="task-card__content">
-            <div class="task-card__badges">
-              <div class="task-card__badge-group">
-                <span class="task-card__badge ${badgeClass}">${escapeHtml(badgeText)}</span>
-                <span class="task-card__badge task-card__badge--category">${escapeHtml(getCategoryLabel(task.category))}</span>
-                ${deadlineTime ? `<span class="task-card__badge task-card__badge--time task-card__deadline-time">${escapeHtml(formatDeadlineTime(deadlineTime))}</span>` : ""}
+        <div class="dl-task-card__group-item">
+          ${mobileStatusHTML}
+          <div class="dl-task-card__details">
+            <div class="dl-task-card__badges">
+              <div class="dl-task-card__badge-stack">
+                <div class="dl-task-card__badge-group">
+                  <span class="dl-task-card__badge dl-task-card__badge--days ${badgeClass}">${escapeHtml(badgeText)}</span>
+                  <span class="dl-task-card__badge dl-task-card__mobile-deadline ${badgeClass}">
+                    <span>${escapeHtml(t("deadline"))}</span>
+                    <span class="dl-task-card__mobile-deadline-date">${escapeHtml(mobileDeadlineText)}</span>
+                  </span>
+                  <span class="dl-task-card__badge dl-task-card__badge--category">${escapeHtml(getCategoryLabel(task.category))}</span>
+                  ${deadlineTime ? `<span class="dl-task-card__badge dl-task-card__badge--time dl-task-card__deadline-time">${escapeHtml(formatDeadlineTime(deadlineTime))}</span>` : ""}
+                </div>
+                ${followUpDate ? `
+                  <div class="dl-task-card__follow-up">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                      <path d="M10 21h4"></path>
+                    </svg>
+                    <span>${escapeHtml(t("followUp", followUpDate))}</span>
+                  </div>
+                ` : ""}
               </div>
-              <div class="task-card__actions">
-                <button type="button" class="task-card__more-button" data-action="toggle-task-menu" data-task-id="${escapeHtml(task.id)}"
+              <div class="dl-task-card__actions">
+                <button type="button" class="dl-task-card__more-button" data-action="toggle-task-menu" data-task-id="${escapeHtml(task.id)}"
                         title="${escapeHtml(t("taskActions"))}" aria-label="${escapeHtml(t("taskActions"))}"
                         aria-haspopup="menu" aria-expanded="false">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -813,7 +862,7 @@ function renderTasks() {
                     <circle cx="12" cy="19" r="1"></circle>
                   </svg>
                 </button>
-                <div class="task-card__action-menu" role="menu" hidden>
+                <div class="dl-task-card__action-menu" role="menu" hidden>
                   <button type="button" role="menuitem" tabindex="-1"
                           data-action="edit-task" data-task-id="${escapeHtml(task.id)}">${t("editTask")}</button>
                   <button type="button" role="menuitem" tabindex="-1"
@@ -825,17 +874,8 @@ function renderTasks() {
                 </div>
               </div>
             </div>
-            <h2 class="task-card__title">${escapeHtml(task.title)}</h2>
-            <p class="task-card__description">${escapeHtml(task.desc)}</p>
-            ${followUpDate ? `
-              <div class="task-card__follow-up">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
-                  <path d="M10 21h4"></path>
-                </svg>
-                <span>${escapeHtml(t("followUp", followUpDate))}</span>
-              </div>
-            ` : ""}
+            <h2 class="dl-task-card__title">${escapeHtml(task.title)}</h2>
+            <p class="dl-task-card__description">${escapeHtml(task.desc)}</p>
             ${subProgressHTML}
           </div>
         </div>
@@ -843,9 +883,9 @@ function renderTasks() {
     }).join("");
 
     return `
-      <article class="task-list__group">
+      <article class="dl-task-list__group">
         ${deadlineHeading}
-        <div class="task-card task-card--group">
+        <div class="dl-task-card dl-task-card--group">
           ${taskCardsHTML}
         </div>
       </article>
@@ -964,7 +1004,7 @@ window.openEditModal = function(taskId) {
   closeProfileMenu();
   editingTaskId = taskId;
   document.getElementById("modalTitle").textContent = t("editSchedule");
-  document.querySelector(".button-submit").textContent = t("save");
+  document.querySelector(".dl-button-submit").textContent = t("save");
   btnDeleteModal.hidden = false;
   modalDirty = false;
   document.getElementById("taskDateInput").removeAttribute("min");
@@ -990,7 +1030,7 @@ taskListContainer.addEventListener("click", event => {
 
   const taskId = target.dataset.taskId;
   if (target.dataset.action === "toggle-task-menu") {
-    const menu = target.parentElement.querySelector(".task-card__action-menu");
+    const menu = target.parentElement.querySelector(".dl-task-card__action-menu");
     if (!menu) return;
 
     const shouldOpen = menu.hidden;
@@ -1013,7 +1053,7 @@ taskListContainer.addEventListener("click", event => {
 });
 
 taskListContainer.addEventListener("keydown", event => {
-  const menu = event.target instanceof Element ? event.target.closest(".task-card__action-menu") : null;
+  const menu = event.target instanceof Element ? event.target.closest(".dl-task-card__action-menu") : null;
   if (!menu) return;
 
   const items = Array.from(menu.querySelectorAll('[role="menuitem"]'));
@@ -1036,9 +1076,9 @@ taskListContainer.addEventListener("keydown", event => {
 });
 
 taskListContainer.addEventListener("focusout", event => {
-  const actions = event.target instanceof Element ? event.target.closest(".task-card__actions") : null;
+  const actions = event.target instanceof Element ? event.target.closest(".dl-task-card__actions") : null;
   if (!actions || (event.relatedTarget instanceof Node && actions.contains(event.relatedTarget))) return;
-  const menu = actions.querySelector(".task-card__action-menu");
+  const menu = actions.querySelector(".dl-task-card__action-menu");
   if (menu && !menu.hidden) closeTaskActionMenus();
 });
 
@@ -1060,17 +1100,17 @@ function convertDisplayTimeToInput(displayTime) {
 
 function createSubtaskFormRow(text = "", stepNumber = 1, done = false) {
   const row = document.createElement("div");
-  row.className = "task-form__subtask-row";
+  row.className = "dl-task-form__subtask-row";
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
-  checkbox.className = "task-form__subtask-checkbox";
+  checkbox.className = "dl-task-form__subtask-checkbox";
   checkbox.checked = done;
   checkbox.setAttribute("aria-label", t("markStepComplete", stepNumber));
 
   const input = document.createElement("input");
   input.type = "text";
-  input.className = "task-form__subtask-input";
+  input.className = "dl-task-form__subtask-input";
   input.placeholder = t("step", stepNumber);
   input.value = text;
 
@@ -1087,7 +1127,7 @@ tabButtons.forEach(btn => {
 btn.addEventListener("click", () => {
 tabButtons.forEach(button => {
   const active = button === btn;
-  button.classList.toggle("task-controls__tab--active", active);
+  button.classList.toggle("dl-task-controls__tab--active", active);
   button.setAttribute("aria-pressed", String(active));
 });
 currentTab = btn.dataset.tab;
@@ -1099,7 +1139,7 @@ filterPills.forEach(pill => {
 pill.addEventListener("click", () => {
 filterPills.forEach(button => {
   const active = button === pill;
-  button.classList.toggle("task-filters__pill--active", active);
+  button.classList.toggle("dl-task-filters__pill--active", active);
   button.setAttribute("aria-pressed", String(active));
 });
 currentFilter = pill.dataset.filter;
@@ -1164,9 +1204,8 @@ if (systemThemePreference.addEventListener) {
 } else if (systemThemePreference.addListener) {
   systemThemePreference.addListener(syncSystemTheme);
 }
-languageToggle.addEventListener("click", () => {
-  currentLanguage = currentLanguage === "en" ? "th" : "en";
-  localStorage.setItem("deadline-language", currentLanguage);
+window.addEventListener("deadline-language-changed", event => {
+  currentLanguage = event.detail.language;
   applyLanguage();
 });
 // เปิด-ปิด Modal เพิ่มงาน
@@ -1174,7 +1213,7 @@ btnOpenModal.addEventListener("click", () => {
   editingTaskId = null;
   closeProfileMenu();
   document.getElementById("modalTitle").textContent = t("addSchedule");
-  document.querySelector(".button-submit").textContent = t("save");
+  document.querySelector(".dl-button-submit").textContent = t("save");
   btnDeleteModal.hidden = true;
   addTaskForm.reset();
   subtaskFormList.innerHTML = "";
@@ -1206,26 +1245,26 @@ btnDeleteModal.addEventListener("click", async () => {
 });
 btnProfile.addEventListener("click", (e) => {
   e.stopPropagation();
-  const isOpen = profileMenu.classList.toggle("account-menu__panel--open");
+  const isOpen = profileMenu.classList.toggle("dl-account-menu__panel--open");
   btnProfile.setAttribute("aria-expanded", String(isOpen));
 });
 document.addEventListener("click", (e) => {
   if (actionConfirmModal.contains(e.target)) return;
   if (!profileMenu.contains(e.target) && !btnProfile.contains(e.target)) {
-    profileMenu.classList.remove("account-menu__panel--open");
+    profileMenu.classList.remove("dl-account-menu__panel--open");
     btnProfile.setAttribute("aria-expanded", "false");
   }
-  if (!(e.target instanceof Element) || !e.target.closest(".task-card__actions")) {
+  if (!(e.target instanceof Element) || !e.target.closest(".dl-task-card__actions")) {
     closeTaskActionMenus();
   }
 });
 // เพิ่มรายการ Sub-progress ในฟอร์ม
 btnAddStep.addEventListener("click", () => {
-const stepNumber = subtaskFormList.querySelectorAll(".task-form__subtask-row").length + 1;
+const stepNumber = subtaskFormList.querySelectorAll(".dl-task-form__subtask-row").length + 1;
 subtaskFormList.appendChild(createSubtaskFormRow("", stepNumber, false));
 addStepNumber.textContent = String(stepNumber + 1);
 document.getElementById("addStepLabel").textContent = t("addStep");
-subtaskFormList.lastElementChild.querySelector(".task-form__subtask-input").focus();
+subtaskFormList.lastElementChild.querySelector(".dl-task-form__subtask-input").focus();
 });
 
 addTaskForm.addEventListener("input", () => {
@@ -1237,7 +1276,7 @@ subtaskFormList.addEventListener("change", () => {
 });
 
 document.addEventListener("keydown", event => {
-  if (!addModal.classList.contains("modal--open") || actionConfirmModal.classList.contains("modal--open")) return;
+  if (!addModal.classList.contains("dl-modal--open") || actionConfirmModal.classList.contains("dl-modal--open")) return;
   if (event.key === "Escape") {
     event.preventDefault();
     hideTaskModal();
@@ -1281,10 +1320,10 @@ if (timeInput) {
   const displayHours = hours % 12 || 12;
   deadlineTime = `${displayHours}:${String(minutes).padStart(2, "0")} ${suffix}`;
 }
-const subtasks = Array.from(subtaskFormList.querySelectorAll(".task-form__subtask-row"))
+const subtasks = Array.from(subtaskFormList.querySelectorAll(".dl-task-form__subtask-row"))
   .map(row => ({
-    text: row.querySelector(".task-form__subtask-input").value.trim(),
-    done: row.querySelector(".task-form__subtask-checkbox").checked
+    text: row.querySelector(".dl-task-form__subtask-input").value.trim(),
+    done: row.querySelector(".dl-task-form__subtask-checkbox").checked
   }))
   .filter(subtask => subtask.text !== "")
   .map((subtask, index) => ({ id: Date.now() + index, text: subtask.text, done: subtask.done }));
@@ -1354,7 +1393,7 @@ hideTaskModal();
 currentTab = "in-progress";
 tabButtons.forEach(button => {
   const active = button.dataset.tab === "in-progress";
-  button.classList.toggle("task-controls__tab--active", active);
+  button.classList.toggle("dl-task-controls__tab--active", active);
   button.setAttribute("aria-pressed", String(active));
 });
 renderTasks();

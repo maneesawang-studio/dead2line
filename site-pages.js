@@ -6,7 +6,28 @@ const sitePath = path => new URL(siteUrl(path)).pathname;
 const pageTransitionStorageKey = "deadline-page-transition";
 const localePath = /^\/(en|th)(?:\/|$)/.exec(window.location.pathname);
 const routeLanguage = localePath ? localePath[1] : null;
-let siteLanguage = routeLanguage || (localStorage.getItem("deadline-language") === "th" ? "th" : "en");
+let activeLanguage = routeLanguage || (localStorage.getItem("deadline-language") === "th" ? "th" : "en");
+window.deadlineLanguage = Object.freeze({
+  getLanguage() {
+    return activeLanguage;
+  },
+  setLanguage(language) {
+    if (language !== "en" && language !== "th") {
+      throw new RangeError(`Unsupported language: ${language}`);
+    }
+    if (language === activeLanguage) return activeLanguage;
+    localStorage.setItem("deadline-language", language);
+    activeLanguage = language;
+    window.dispatchEvent(new CustomEvent("deadline-language-changed", {
+      detail: { language: activeLanguage }
+    }));
+    return activeLanguage;
+  },
+  toggleLanguage() {
+    return this.setLanguage(activeLanguage === "en" ? "th" : "en");
+  }
+});
+let siteLanguage = window.deadlineLanguage.getLanguage();
 const localizedPublicPaths = new Set(["", "about/", "faq/", "privacy/"]);
 const localizedSiteUrl = (path, language = siteLanguage) => {
   const normalizedPath = String(path || "").replace(/^\/+/, "");
@@ -15,26 +36,26 @@ const localizedSiteUrl = (path, language = siteLanguage) => {
 };
 window.deadlineSiteUrl = siteUrl;
 
-if (document.body.classList.contains("site-page--mobile-flow")) {
+if (document.body.classList.contains("dl-site-page--mobile-flow")) {
   try {
     const direction = sessionStorage.getItem(pageTransitionStorageKey);
     sessionStorage.removeItem(pageTransitionStorageKey);
-    const main = document.querySelector(".site-page__main");
+    const main = document.querySelector(".dl-site-page__main");
     if (
       (direction === "forward" || direction === "back") &&
       main &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      document.body.classList.add(`site-page--transition-${direction}`);
-      document.documentElement.classList.add("site-page--transitioning");
+      document.body.classList.add(`dl-site-page--transition-${direction}`);
+      document.documentElement.classList.add("dl-site-page--transitioning");
       const animationName = direction === "back"
         ? "site-page-enter-from-left"
         : "site-page-enter-from-right";
       const clearTransition = event => {
         if (event.target !== main || event.animationName !== animationName) return;
         main.removeEventListener("animationend", clearTransition);
-        document.body.classList.remove(`site-page--transition-${direction}`);
-        document.documentElement.classList.remove("site-page--transitioning");
+        document.body.classList.remove(`dl-site-page--transition-${direction}`);
+        document.documentElement.classList.remove("dl-site-page--transitioning");
       };
       main.addEventListener("animationend", clearTransition);
     }
@@ -62,7 +83,7 @@ if (document.body.classList.contains("site-page--mobile-flow")) {
       (target.pathname === window.location.pathname && target.search === window.location.search)
     ) return;
 
-    const direction = link.matches(".site-page__mobile-back, .site-page__back-link")
+    const direction = link.matches(".dl-site-page__mobile-back, .dl-site-page__back-link")
       ? "back"
       : "forward";
     try {
@@ -118,7 +139,7 @@ if (isStandaloneApp) {
   }
 }
 
-const nav = document.getElementById("siteNavigation") || document.querySelector(".site-navigation");
+const nav = document.getElementById("siteNavigation") || document.querySelector(".dl-site-navigation");
 if (nav) {
   const activePage = document.body.dataset.navActive || "";
   const authPage = document.body.dataset.authPage || "";
@@ -131,28 +152,28 @@ if (nav) {
     !pageThemeToggle.closest("#profileMenu") &&
     !pageLanguageToggle.closest("#profileMenu")
   );
-  let inner = nav.querySelector(".site-navigation__inner");
+  let inner = nav.querySelector(".dl-site-navigation__inner");
 
   function linksMarkup() {
     const tasksHref = siteUrl(authPage === "dashboard" ? "app/" : "login/");
     const currentPage = name => activePage === name ? ' aria-current="page"' : "";
     return `
-      <button type="button" class="site-navigation__toggle" id="siteNavToggle" aria-expanded="false" aria-controls="primaryNavigation" aria-label="Open navigation">
+      <button type="button" class="dl-site-navigation__toggle" id="siteNavToggle" aria-expanded="false" aria-controls="primaryNavigation" aria-label="Open navigation">
         <span></span><span></span><span></span>
       </button>
-      <div class="site-navigation__links" id="primaryNavigation">
-        <a class="site-navigation__link" href="${localizedSiteUrl("")}"${currentPage("home")}><span data-i18n="homeNav" data-site-i18n="homeNav">Home</span></a>
-        <a class="site-navigation__link" id="tasksNavLink" href="${tasksHref}"${currentPage("tasks")}><span data-i18n="tasksNav" data-site-i18n="tasksNav">Tasks</span></a>
+      <div class="dl-site-navigation__links" id="primaryNavigation">
+        <a class="dl-site-navigation__link" href="${localizedSiteUrl("")}"${currentPage("home")}><span data-i18n="homeNav" data-site-i18n="homeNav">Home</span></a>
+        <a class="dl-site-navigation__link" id="tasksNavLink" href="${tasksHref}"${currentPage("tasks")}><span data-i18n="tasksNav" data-site-i18n="tasksNav">Tasks</span></a>
         ${hasVisiblePagePreferences ? "" : `
-          <div class="site-navigation__preferences">
-            <button type="button" class="site-navigation__preference" id="guestThemeToggle" data-i18n-aria-label="switchTheme" data-i18n-title="switchTheme" data-site-i18n-aria-label="switchTheme" data-site-i18n-title="switchTheme">
-              <svg class="site-navigation__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <div class="dl-site-navigation__preferences">
+            <button type="button" class="dl-site-navigation__preference" id="guestThemeToggle" data-i18n-aria-label="switchTheme" data-i18n-title="switchTheme" data-site-i18n-aria-label="switchTheme" data-site-i18n-title="switchTheme">
+              <svg class="dl-site-navigation__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <circle cx="12" cy="12" r="3"></circle>
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path>
               </svg>
             </button>
-            <button type="button" class="site-navigation__preference" id="guestLanguageToggle" data-i18n-aria-label="language" data-i18n-title="language" data-site-i18n-aria-label="language" data-site-i18n-title="language">
-              <svg class="site-navigation__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <button type="button" class="dl-site-navigation__preference" id="guestLanguageToggle" data-i18n-aria-label="language" data-i18n-title="language" data-site-i18n-aria-label="language" data-site-i18n-title="language">
+              <svg class="dl-site-navigation__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                 <circle cx="12" cy="12" r="10"></circle>
                 <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
               </svg>
@@ -163,56 +184,56 @@ if (nav) {
 
   function profileMarkup(includePreferences) {
     const preferences = includePreferences ? `
-      <button type="button" class="account-menu__item account-menu__item--theme" id="themeToggle">
+      <button type="button" class="dl-account-menu__item dl-account-menu__item--theme" id="themeToggle">
         <span id="themeLabel" data-i18n="switchTheme" data-site-i18n="switchTheme">Switch theme</span>
-        <span class="account-menu__state" id="themeState">Light</span>
+        <span class="dl-account-menu__state" id="themeState">Light</span>
       </button>
-      <button type="button" class="account-menu__item account-menu__item--theme" id="languageToggle">
+      <button type="button" class="dl-account-menu__item dl-account-menu__item--theme" id="languageToggle">
         <span id="languageLabel" data-i18n="language" data-site-i18n="language">Language</span>
-        <span class="account-menu__state" id="languageState">English</span>
+        <span class="dl-account-menu__state" id="languageState">English</span>
       </button>` : "";
     return `
-      <div class="account-menu">
-        <button type="button" class="account-menu__trigger" id="btnProfile" aria-expanded="false" aria-label="Open settings menu" hidden>
+      <div class="dl-account-menu">
+        <button type="button" class="dl-account-menu__trigger" id="btnProfile" aria-expanded="false" aria-label="Open settings menu" hidden>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12.22 2h-.44a2 2 0 0 0-2 1.72l-.17 1.18a2 2 0 0 1-1 1.48l-.43.25a2 2 0 0 1-1.78.09l-1.07-.48a2 2 0 0 0-2.5.73l-.22.38a2 2 0 0 0 .5 2.55l.9.72a2 2 0 0 1 .71 1.65v.5a2 2 0 0 1-.71 1.65l-.9.72a2 2 0 0 0-.5 2.55l.22.38a2 2 0 0 0 2.5.73l1.07-.48a2 2 0 0 1 1.78.09l.43.25a2 2 0 0 1 1 1.48l.17 1.18A2 2 0 0 0 11.78 22h.44a2 2 0 0 0 2-1.72l.17-1.18a2 2 0 0 1 1-1.48l.43-.25a2 2 0 0 1 1.78-.09l1.07.48a2 2 0 0 0 2.5-.73l.22-.38a2 2 0 0 0-.5-2.55l-.9-.72a2 2 0 0 1-.71-1.65v-.5a2 2 0 0 1 .71-1.65l.9-.72a2 2 0 0 0 .5-2.55l-.22-.38a2 2 0 0 0-2.5-.73l-1.07.48a2 2 0 0 1-1.78-.09l-.43-.25a2 2 0 0 1-1-1.48l-.17-1.18A2 2 0 0 0 12.22 2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
         </button>
-        <div class="account-menu__panel" id="profileMenu">
-          <div class="account-menu__account">
+        <div class="dl-account-menu__panel" id="profileMenu">
+          <div class="dl-account-menu__account">
             <span id="accountLabel" data-i18n="loggedInAccount" data-site-i18n="account">Account</span>
             <strong id="accountEmail" data-i18n="previewAccount" data-site-i18n="previewAccount">Not signed in</strong>
           </div>
-          <p class="status-message" id="profileAuthStatus" role="status" aria-live="polite" hidden></p>
+          <p class="dl-status-message" id="profileAuthStatus" role="status" aria-live="polite" hidden></p>
           ${preferences}
-          <a class="account-menu__item account-menu__item--link" href="${siteUrl("settings/")}" data-i18n="settings" data-site-i18n="settings">Settings and privacy</a>
-          <a class="account-menu__item account-menu__item--link" id="loginMenuLink" href="${siteUrl("login/")}" data-i18n="signIn" data-site-i18n="signIn">Sign in</a>
+          <a class="dl-account-menu__item dl-account-menu__item--link" href="${siteUrl("settings/")}" data-i18n="settings" data-site-i18n="settings">Settings and privacy</a>
+          <a class="dl-account-menu__item dl-account-menu__item--link" id="loginMenuLink" href="${siteUrl("login/")}" data-i18n="signIn" data-site-i18n="signIn">Sign in</a>
           <hr>
-          <button type="button" class="account-menu__item account-menu__item--sign-out" id="signOutButton" data-i18n="signOut" data-site-i18n="signOut" hidden>Sign out</button>
+          <button type="button" class="dl-account-menu__item dl-account-menu__item--sign-out" id="signOutButton" data-i18n="signOut" data-site-i18n="signOut" hidden>Sign out</button>
         </div>
       </div>`;
   }
 
   if (!inner) {
-    nav.className = "site-navigation";
+    nav.className = "dl-site-navigation";
     nav.innerHTML = `
-      <div class="site-navigation__inner">
-        <a class="brand" href="${localizedSiteUrl("")}" aria-label="Deadline">
+      <div class="dl-site-navigation__inner">
+        <a class="dl-brand" href="${localizedSiteUrl("")}" aria-label="Deadline">
           <img src="${siteUrl("Asset/Deadline-512.png")}" alt="">
-          <span class="brand__name">Deadline<span class="brand__dot">.</span></span>
+          <span class="dl-brand__name">Deadline<span class="dl-brand__dot">.</span></span>
         </a>
         ${linksMarkup()}
-        <div class="site-navigation__actions">
+        <div class="dl-site-navigation__actions">
           ${isLanding ? `
-            <a class="site-navigation__auth-link site-navigation__guest-link" id="landingLoginLink" href="${siteUrl("login/")}" data-i18n="signIn" data-site-i18n="signIn">Sign in</a>
-            <a class="site-navigation__auth-link site-navigation__guest-link" id="landingSignUpLink" href="${siteUrl("signup/")}" data-i18n="signUpLink" data-site-i18n="signUpLink">Sign up</a>
-            <a class="site-navigation__auth-link" id="landingDashboardLink" href="${siteUrl("app/")}" data-i18n="openDashboard" data-site-i18n="openDashboard" hidden>Open dashboard</a>
+            <a class="dl-site-navigation__auth-link dl-site-navigation__guest-link" id="landingLoginLink" href="${siteUrl("login/")}" data-i18n="signIn" data-site-i18n="signIn">Sign in</a>
+            <a class="dl-site-navigation__auth-link dl-site-navigation__guest-link" id="landingSignUpLink" href="${siteUrl("signup/")}" data-i18n="signUpLink" data-site-i18n="signUpLink">Sign up</a>
+            <a class="dl-site-navigation__auth-link" id="landingDashboardLink" href="${siteUrl("app/")}" data-i18n="openDashboard" data-site-i18n="openDashboard" hidden>Open dashboard</a>
           ` : ""}
           ${profileMarkup(true)}
         </div>
       </div>`;
   } else {
-    const brand = inner.querySelector(".brand");
-    const profile = inner.querySelector(".account-menu");
-    if (!inner.querySelector(".site-navigation__links")) {
+    const brand = inner.querySelector(".dl-brand");
+    const profile = inner.querySelector(".dl-account-menu");
+    if (!inner.querySelector(".dl-site-navigation__links")) {
       const links = document.createElement("div");
       links.innerHTML = linksMarkup();
       const toggle = links.firstElementChild;
@@ -223,19 +244,19 @@ if (nav) {
 
     if (!profile) {
       const actions = document.createElement("div");
-      actions.className = "site-navigation__actions";
+      actions.className = "dl-site-navigation__actions";
       const preferencesAlreadyOnPage = Boolean(document.getElementById("themeToggle") || document.getElementById("languageToggle"));
       actions.innerHTML = profileMarkup(!preferencesAlreadyOnPage);
       inner.appendChild(actions);
     }
   }
 
-  inner = nav.querySelector(".site-navigation__inner");
-  let actions = inner.querySelector(".site-navigation__actions");
-  const profile = inner.querySelector(".account-menu");
+  inner = nav.querySelector(".dl-site-navigation__inner");
+  let actions = inner.querySelector(".dl-site-navigation__actions");
+  const profile = inner.querySelector(".dl-account-menu");
   if (!actions) {
     actions = document.createElement("div");
-    actions.className = "site-navigation__actions";
+    actions.className = "dl-site-navigation__actions";
     if (profile) actions.appendChild(profile);
     inner.appendChild(actions);
   }
@@ -244,7 +265,7 @@ if (nav) {
   if (!guestLoginLink && authPage !== "login") {
     guestLoginLink = document.createElement("a");
     guestLoginLink.id = "siteGuestLoginLink";
-    guestLoginLink.className = "site-navigation__auth-link site-navigation__guest-link";
+    guestLoginLink.className = "dl-site-navigation__auth-link dl-site-navigation__guest-link";
     guestLoginLink.href = siteUrl("login/");
     guestLoginLink.dataset.i18n = "signIn";
     guestLoginLink.dataset.siteI18n = "signIn";
@@ -256,7 +277,7 @@ if (nav) {
   if (!guestSignUpLink && authPage !== "signup") {
     guestSignUpLink = document.createElement("a");
     guestSignUpLink.id = "siteGuestSignUpLink";
-    guestSignUpLink.className = "site-navigation__auth-link site-navigation__guest-link";
+    guestSignUpLink.className = "dl-site-navigation__auth-link dl-site-navigation__guest-link";
     guestSignUpLink.href = siteUrl("signup/");
     guestSignUpLink.dataset.i18n = "signUpLink";
     guestSignUpLink.dataset.siteI18n = "signUpLink";
@@ -264,11 +285,11 @@ if (nav) {
     actions.appendChild(guestSignUpLink);
   }
 
-  const primaryLinks = nav.querySelector(".site-navigation__links");
+  const primaryLinks = nav.querySelector(".dl-site-navigation__links");
   const toggle = document.getElementById("siteNavToggle");
   const profileButton = document.getElementById("btnProfile");
   const profileMenu = document.getElementById("profileMenu");
-  const guestPreferences = nav.querySelector(".site-navigation__preferences");
+  const guestPreferences = nav.querySelector(".dl-site-navigation__preferences");
   if (toggle) actions.appendChild(toggle);
   function placeGuestPreferences() {
     if (!guestPreferences || !primaryLinks) return;
@@ -295,8 +316,8 @@ if (nav) {
     };
     const primaryPages = ["home", "tasks"];
     const currentLinks = nav.querySelectorAll(primaryPages.includes(activePage)
-      ? ".site-navigation__link[href]"
-      : ".account-menu__item--link[href]");
+      ? ".dl-site-navigation__link[href]"
+      : ".dl-account-menu__item--link[href]");
     currentLinks.forEach(link => {
       if (new URL(link.href, window.location.href).pathname === activePaths[activePage]) {
         link.setAttribute("aria-current", "page");
@@ -306,7 +327,7 @@ if (nav) {
     });
 
     function setExpanded(expanded) {
-      nav.classList.toggle("site-navigation--open", expanded);
+      nav.classList.toggle("dl-site-navigation--open", expanded);
       toggle.setAttribute("aria-expanded", String(expanded));
       const language = document.documentElement.lang === "th";
       toggle.setAttribute("aria-label", expanded
@@ -329,15 +350,15 @@ if (nav) {
   }
 
   window.setDeadlineAuthenticatedNavigation = isAuthenticated => {
-    const brandLink = inner.querySelector(".brand");
+    const brandLink = inner.querySelector(".dl-brand");
     if (brandLink) brandLink.href = isAuthenticated ? siteUrl("app/") : localizedSiteUrl("");
     const backHref = ["about", "faq", "contact", "install", "privacy"].includes(document.body.dataset.navActive)
       ? siteUrl("settings/")
       : isAuthenticated ? siteUrl("app/") : localizedSiteUrl("");
-    document.querySelectorAll(".site-page__back-link, .site-page__mobile-back").forEach(link => {
+    document.querySelectorAll(".dl-site-page__back-link, .dl-site-page__mobile-back").forEach(link => {
       link.href = backHref;
     });
-    actions.querySelectorAll(".site-navigation__guest-link").forEach(link => {
+    actions.querySelectorAll(".dl-site-navigation__guest-link").forEach(link => {
       link.hidden = isAuthenticated;
     });
     if (guestPreferences) guestPreferences.hidden = isAuthenticated;
@@ -346,13 +367,13 @@ if (nav) {
 
     if (isAuthenticated) {
       if (toggle) {
-        nav.classList.remove("site-navigation--open");
+        nav.classList.remove("dl-site-navigation--open");
         toggle.hidden = true;
         toggle.setAttribute("aria-expanded", "false");
       }
       if (primaryLinks) primaryLinks.remove();
     } else {
-      if (profileMenu) profileMenu.classList.remove("account-menu__panel--open");
+      if (profileMenu) profileMenu.classList.remove("dl-account-menu__panel--open");
       if (profileButton) profileButton.setAttribute("aria-expanded", "false");
       if (primaryLinks && !primaryLinks.parentElement) {
         inner.insertBefore(primaryLinks, actions);
@@ -372,12 +393,12 @@ if (nav) {
     const currentScrollY = window.scrollY;
     if (window.matchMedia("(max-width: 768px)").matches) {
       if (currentScrollY <= 24 || currentScrollY < previousScrollY - 2) {
-        nav.classList.remove("site-navigation--hidden");
+        nav.classList.remove("dl-site-navigation--hidden");
       } else if (currentScrollY > previousScrollY + 2) {
-        nav.classList.add("site-navigation--hidden");
+        nav.classList.add("dl-site-navigation--hidden");
       }
     } else {
-      nav.classList.remove("site-navigation--hidden");
+      nav.classList.remove("dl-site-navigation--hidden");
     }
     previousScrollY = currentScrollY;
   }, { passive: true });
@@ -902,7 +923,7 @@ window.deadlineSetThemeMode = setThemeMode;
 window.deadlineApplyDocumentTheme = applyDocumentTheme;
 
 function applyLogoTheme(theme) {
-  document.querySelectorAll(".brand img, .login-card__brand img").forEach(image => {
+  document.querySelectorAll(".dl-brand img, .dl-login-card__brand img").forEach(image => {
     const lightSource = image.dataset.lightSource || image.getAttribute("src");
     image.dataset.lightSource = lightSource;
     image.src = theme === "dark"
@@ -1050,19 +1071,19 @@ function installActionConfirmation() {
   let modal = document.getElementById("actionConfirmModal");
   if (!modal) {
     modal = document.createElement("div");
-    modal.className = "modal";
+    modal.className = "dl-modal";
     modal.id = "actionConfirmModal";
     modal.setAttribute("aria-hidden", "true");
     modal.innerHTML = `
-      <section class="modal__content modal__content--confirmation" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmMessage">
-        <div class="modal__header">
+      <section class="dl-modal__content dl-modal__content--confirmation" role="dialog" aria-modal="true" aria-labelledby="actionConfirmTitle" aria-describedby="actionConfirmMessage">
+        <div class="dl-modal__header">
           <h3 id="actionConfirmTitle"></h3>
-          <button type="button" class="modal__close-button" id="actionConfirmClose">&times;</button>
+          <button type="button" class="dl-modal__close-button" id="actionConfirmClose">&times;</button>
         </div>
-        <p class="modal__message" id="actionConfirmMessage"></p>
-        <div class="modal__footer">
-          <button type="button" class="button-cancel" id="actionConfirmCancel"></button>
-          <button type="button" class="button-submit" id="actionConfirmAccept"></button>
+        <p class="dl-modal__message" id="actionConfirmMessage"></p>
+        <div class="dl-modal__footer">
+          <button type="button" class="dl-button-cancel" id="actionConfirmCancel"></button>
+          <button type="button" class="dl-button-submit" id="actionConfirmAccept"></button>
         </div>
       </section>`;
     document.body.appendChild(modal);
@@ -1084,12 +1105,12 @@ function installActionConfirmation() {
     if (!resolveConfirmation) return;
     const resolve = resolveConfirmation;
     resolveConfirmation = null;
-    modal.classList.remove("modal--open");
+    modal.classList.remove("dl-modal--open");
     modal.setAttribute("aria-hidden", "true");
     const taskModal = document.getElementById("addModal");
-    if (taskModal && taskModal.classList.contains("modal--open")) taskModal.setAttribute("aria-hidden", "false");
+    if (taskModal && taskModal.classList.contains("dl-modal--open")) taskModal.setAttribute("aria-hidden", "false");
     if (!previousModalOpen) {
-      document.body.classList.remove("site-page--modal-open");
+      document.body.classList.remove("dl-site-page--modal-open");
       document.body.style.top = previousBodyTop;
       document.body.style.paddingRight = previousBodyPaddingRight;
       window.scrollTo(0, previousScrollY);
@@ -1108,7 +1129,7 @@ function installActionConfirmation() {
     if (event.target === modal) close(false);
   });
   document.addEventListener("keydown", event => {
-    if (!modal.classList.contains("modal--open")) return;
+    if (!modal.classList.contains("dl-modal--open")) return;
     if (event.key === "Escape") {
       event.preventDefault();
       close(false);
@@ -1131,7 +1152,7 @@ function installActionConfirmation() {
   window.deadlineConfirmAction = ({ title: dialogTitle, message: dialogMessage, confirmLabel, cancelLabel, destructive = false }) => {
     if (resolveConfirmation) throw new Error("An action confirmation is already open.");
     previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    previousModalOpen = document.body.classList.contains("site-page--modal-open");
+    previousModalOpen = document.body.classList.contains("dl-site-page--modal-open");
     previousScrollY = window.scrollY;
     previousBodyTop = document.body.style.top;
     previousBodyPaddingRight = document.body.style.paddingRight;
@@ -1139,7 +1160,7 @@ function installActionConfirmation() {
       const isDesktop = window.matchMedia("(min-width: 769px)").matches;
       const scrollbarWidth = isDesktop ? 0 : window.innerWidth - document.documentElement.clientWidth;
       if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
-      document.body.classList.add("site-page--modal-open");
+      document.body.classList.add("dl-site-page--modal-open");
       document.body.style.top = `-${previousScrollY}px`;
     }
 
@@ -1148,10 +1169,10 @@ function installActionConfirmation() {
     closeButton.setAttribute("aria-label", document.documentElement.lang === "th" ? "ปิด" : "Close");
     cancelButton.textContent = cancelLabel;
     confirmButton.textContent = confirmLabel;
-    confirmButton.classList.toggle("button-submit--destructive", destructive);
+    confirmButton.classList.toggle("dl-button-submit--destructive", destructive);
     const taskModal = document.getElementById("addModal");
-    if (taskModal && taskModal.classList.contains("modal--open")) taskModal.setAttribute("aria-hidden", "true");
-    modal.classList.add("modal--open");
+    if (taskModal && taskModal.classList.contains("dl-modal--open")) taskModal.setAttribute("aria-hidden", "true");
+    modal.classList.add("dl-modal--open");
     modal.setAttribute("aria-hidden", "false");
 
     return new Promise(resolve => {
@@ -1187,9 +1208,28 @@ if (guestLanguageToggle) guestLanguageToggle.addEventListener("click", () => {
   if (languageToggle) languageToggle.click();
 });
 
+const languageToggle = document.getElementById("languageToggle");
+if (languageToggle) languageToggle.addEventListener("click", () => {
+  window.deadlineLanguage.toggleLanguage();
+});
+window.addEventListener("deadline-language-changed", event => {
+  siteLanguage = event.detail.language;
+  localizePublicPageLinks();
+  if (isDashboard) return;
+
+  const localizedPath = getLocalizedPublicPath(window.location.pathname);
+  if (localizedPath !== null) {
+    const target = new URL(localizedSiteUrl(localizedPath, siteLanguage));
+    target.search = window.location.search;
+    target.hash = window.location.hash;
+    window.location.assign(target.href);
+    return;
+  }
+  applySitePreferences();
+});
+
 if (!isDashboard) {
   const themeToggle = document.getElementById("themeToggle");
-  const languageToggle = document.getElementById("languageToggle");
   if (themeToggle) themeToggle.addEventListener("click", () => {
     const modes = ["system", "light", "dark"];
     siteThemeMode = modes[(modes.indexOf(siteThemeMode) + 1) % modes.length];
@@ -1198,26 +1238,11 @@ if (!isDashboard) {
     applySitePreferences();
   });
 
-  if (languageToggle) languageToggle.addEventListener("click", () => {
-    const nextLanguage = siteLanguage === "en" ? "th" : "en";
-    localStorage.setItem("deadline-language", nextLanguage);
-    const localizedPath = getLocalizedPublicPath(window.location.pathname);
-    if (localizedPath !== null) {
-      const target = new URL(localizedSiteUrl(localizedPath, nextLanguage));
-      target.search = window.location.search;
-      target.hash = window.location.hash;
-      window.location.assign(target.href);
-      return;
-    }
-    siteLanguage = nextLanguage;
-    applySitePreferences();
-  });
-
   const profileButton = document.getElementById("btnProfile");
   const profileMenu = document.getElementById("profileMenu");
   if (profileButton && profileMenu) profileButton.addEventListener("click", event => {
     event.stopPropagation();
-    const isOpen = profileMenu.classList.toggle("account-menu__panel--open");
+    const isOpen = profileMenu.classList.toggle("dl-account-menu__panel--open");
     profileButton.setAttribute("aria-expanded", String(isOpen));
   });
 
@@ -1225,14 +1250,14 @@ if (!isDashboard) {
     const confirmationModal = document.getElementById("actionConfirmModal");
     if (confirmationModal && confirmationModal.contains(event.target)) return;
     if (profileMenu && profileButton && !profileMenu.contains(event.target) && !profileButton.contains(event.target)) {
-      profileMenu.classList.remove("account-menu__panel--open");
+      profileMenu.classList.remove("dl-account-menu__panel--open");
       profileButton.setAttribute("aria-expanded", "false");
     }
   });
 
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-      if (profileMenu) profileMenu.classList.remove("account-menu__panel--open");
+      if (profileMenu) profileMenu.classList.remove("dl-account-menu__panel--open");
       if (profileButton) profileButton.setAttribute("aria-expanded", "false");
     }
   });
