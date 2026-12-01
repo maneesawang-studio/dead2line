@@ -3826,20 +3826,26 @@ html[data-theme="dark"] body[data-auth-page="dashboard"] {
 
 body[data-auth-page="dashboard"] .dl-site-navigation {
   background: var(--bg-white);
+  border-bottom: 1px solid var(--border-subtle);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
 
 body[data-auth-page="dashboard"] .dl-site-navigation__inner {
-  max-width: 1440px;
-  height: 54px;
+  max-width: 1020px;
+  height: 64px;
   padding: 0 16px;
 }
 
 body[data-auth-page="dashboard"] .dl-brand {
   gap: 0;
-  font-size: 24px;
+  font-size: 22px;
   letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+
+body[data-auth-page="dashboard"] .dl-brand__name {
+  display: inline-flex;
 }
 
 body[data-auth-page="dashboard"] .dl-brand img {
@@ -3850,8 +3856,20 @@ body[data-auth-page="dashboard"] .dl-account-menu__trigger {
   width: 44px;
   height: 44px;
   flex: 0 0 44px;
-  background: var(--bg-white);
-  box-shadow: var(--shadow-elevation);
+  background: var(--surface-control);
+  box-shadow: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+body[data-auth-page="dashboard"] .dl-account-menu__trigger:hover {
+  border-color: var(--border-default);
+  background: var(--surface-hover-soft);
+  transform: translateY(-1px);
+}
+
+body[data-auth-page="dashboard"] .dl-account-menu__trigger:focus-visible {
+  outline: 2px solid var(--focus-primary-strong);
+  outline-offset: 2px;
 }
 
 body[data-auth-page="dashboard"] .dl-account-menu__trigger::before {
@@ -4064,7 +4082,7 @@ body[data-auth-page="dashboard"] .dl-task-controls__sort-menu {
   width: 190px;
   padding: 8px;
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  border-radius: 24px;
   background: var(--bg-white);
   box-shadow: var(--shadow-nav-menu);
 }
@@ -4080,10 +4098,11 @@ body[data-auth-page="dashboard"] .dl-task-controls__sort-option,
 body[data-auth-page="dashboard"] .dl-task-controls__sort-direction {
   display: block;
   width: 100%;
-  padding: 8px 10px;
-  border-radius: 8px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 99px;
   color: var(--text-dark);
-  font-size: 11px;
+  font-size: 14px;
   text-align: left;
 }
 
@@ -4181,6 +4200,12 @@ body[data-auth-page="dashboard"] .dl-task-card__mobile-status--completed {
   font-size: 12px;
   line-height: 1.15;
   text-align: center;
+  white-space: normal;
+}
+
+body[data-auth-page="dashboard"] .dl-task-card__mobile-status > span {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 body[data-auth-page="dashboard"] .dl-task-card__mobile-status strong {
@@ -4316,10 +4341,10 @@ body[data-auth-page="dashboard"] .dl-task-card__action-menu {
   top: calc(100% + 4px);
   right: 0;
   z-index: 20;
-  width: 160px;
+  width: 180px;
   padding: 5px;
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: 24px;
   background: var(--bg-white);
   box-shadow: var(--shadow-task-menu);
 }
@@ -4327,10 +4352,11 @@ body[data-auth-page="dashboard"] .dl-task-card__action-menu {
 body[data-auth-page="dashboard"] .dl-task-card__action-menu button {
   display: block;
   width: 100%;
+  min-height: 38px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 99px;
   color: var(--text-dark);
-  font-size: 11px;
+  font-size: 14px;
   text-align: left;
 }
 
@@ -4699,13 +4725,13 @@ body[data-auth-page="dashboard"] .dl-task-form__subtask-checkbox {
 
 @media (max-width: 768px) {
   body[data-auth-page="dashboard"] .dl-site-navigation__inner {
-    height: 54px;
+    height: 56px;
     padding: 0 16px;
   }
 
   body[data-auth-page="dashboard"] .dl-page-container {
     width: 100%;
-    padding: 8px 16px 64px;
+    padding: 16px 8px 64px;
   }
 
   body[data-auth-page="dashboard"] .dl-dashboard-summary {
@@ -4720,7 +4746,7 @@ body[data-auth-page="dashboard"] .dl-task-form__subtask-checkbox {
   body[data-auth-page="dashboard"] .dl-task-controls {
     align-items: stretch;
     flex-direction: column;
-    gap: 8px;
+    gap: 16px;
   }
 
   body[data-auth-page="dashboard"] .dl-task-controls__tabs {
@@ -4736,8 +4762,8 @@ body[data-auth-page="dashboard"] .dl-task-form__subtask-checkbox {
   }
 
   body[data-auth-page="dashboard"] .dl-task-card__group-item {
-    column-gap: 12px;
-    padding: 12px;
+    column-gap: 8px;
+    padding: 16px 8px 16px;
   }
 
   body[data-auth-page="dashboard"] .dl-modal__content {
